@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { DatabaseModule } from './database/database.module';
+import { ArtistsModule } from './modules/artists/artists.module';
 import appConfig from './config/app.config';
 
 @Module({
@@ -13,6 +14,7 @@ import appConfig from './config/app.config';
       envFilePath: '.env',
     }),
     DatabaseModule,
+    ArtistsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

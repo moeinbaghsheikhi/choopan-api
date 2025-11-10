@@ -5,5 +5,6 @@
  * Example: LoggingInterceptor, TransformInterceptor, etc.
  */
 
-export {};
+export { TransformResponseInterceptor } from './transform-response.interceptor';
+export type { Response } from './transform-response.interceptor';
 

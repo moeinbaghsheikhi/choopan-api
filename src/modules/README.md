@@ -9,15 +9,18 @@ Each module should follow this structure:
 ```
 modules/
   └── example/
+      ├── controllers/
+      │   ├── example.controller.ts          # Public endpoints
+      │   └── admin.example.controller.ts     # Admin endpoints
+      ├── services/
+      │   ├── example.service.ts
+      │   └── index.ts
       ├── dto/
       │   ├── create-example.dto.ts
       │   └── update-example.dto.ts
       ├── entities/
       │   └── example.entity.ts
-      ├── example.controller.ts
-      ├── example.service.ts
-      ├── example.module.ts
-      └── example.controller.spec.ts
+      └── example.module.ts
 ```
 
 ## Best Practices
@@ -27,4 +30,6 @@ modules/
 - Keep business logic in services
 - Controllers should only handle HTTP requests/responses
 - Use entities for database models
+- Separate public and admin controllers
+- Admin routes should have `/admin` prefix
 
