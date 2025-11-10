@@ -28,6 +28,9 @@ async function bootstrap() {
     .setDescription('API documentation for Choopan website')
     .setVersion('1.0')
     .addTag('artists', 'Artists endpoints for website')
+    .addTag('albums', 'Albums endpoints for website')
+    .addTag('auth', 'Authentication endpoints')
+    .addTag('users', 'User endpoints')
     .build();
 
   const websiteDocument = SwaggerModule.createDocument(app, websiteConfig, {
@@ -56,6 +59,8 @@ async function bootstrap() {
     .setDescription('API documentation for Choopan admin panel')
     .setVersion('1.0')
     .addTag('admin-artists', 'Admin artists management endpoints')
+    .addTag('admin-albums', 'Admin albums management endpoints')
+    .addTag('admin-users', 'Admin users management endpoints')
     .addBearerAuth(
       {
         type: 'http',

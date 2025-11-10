@@ -9,4 +9,8 @@ export default () => ({
     name: process.env.DB_NAME || 'choopan',
     ssl: process.env.DB_SSL === 'true',
   },
+  jwt: {
+    secret: process.env.JWT_SECRET || 'your-secret-key-change-in-production',
+    expiresIn: process.env.JWT_EXPIRES_IN || '7d',
+  },
 });
