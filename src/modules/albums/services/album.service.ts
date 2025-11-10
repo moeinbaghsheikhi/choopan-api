@@ -8,10 +8,13 @@ import { Repository } from 'typeorm';
 import { Album } from '../entities/album.entity';
 import { AlbumGenre } from '../entities/album-genre.entity';
 import { AlbumCoverGallery } from '../entities/album-cover-gallery.entity';
+import { AlbumPreview } from '../entities/album-preview.entity';
 import { CreateAlbumDto } from '../dto/create-album.dto';
 import { UpdateAlbumDto } from '../dto/update-album.dto';
 import { CreateAlbumGenreDto } from '../dto/create-album-genre.dto';
 import { CreateAlbumCoverGalleryDto } from '../dto/create-album-cover-gallery.dto';
+import { CreateAlbumPreviewDto } from '../dto/create-album-preview.dto';
+import { UpdateAlbumPreviewDto } from '../dto/update-album-preview.dto';
 import { Artist } from '../../artists/entities/artist.entity';
 
 @Injectable()
@@ -23,6 +26,8 @@ export class AlbumService {
     private readonly albumGenreRepository: Repository<AlbumGenre>,
     @InjectRepository(AlbumCoverGallery)
     private readonly albumCoverGalleryRepository: Repository<AlbumCoverGallery>,
+    @InjectRepository(AlbumPreview)
+    private readonly albumPreviewRepository: Repository<AlbumPreview>,
     @InjectRepository(Artist)
     private readonly artistRepository: Repository<Artist>,
   ) {}
@@ -46,11 +51,17 @@ export class AlbumService {
       throw new ConflictException('آلبوم با این نامک قبلاً ثبت شده است');
     }
 
+    // تبدیل releaseDate از string به number در صورت نیاز
+    const { releaseDate, ...restDto } = createAlbumDto;
+    const convertedReleaseDate = releaseDate
+      ? typeof releaseDate === 'string'
+        ? parseInt(releaseDate, 10)
+        : releaseDate
+      : undefined;
+
     const album = this.albumRepository.create({
-      ...createAlbumDto,
-      ...(createAlbumDto.releaseDate && {
-        releaseDate: new Date(createAlbumDto.releaseDate),
-      }),
+      ...restDto,
+      ...(convertedReleaseDate !== undefined && { releaseDate: convertedReleaseDate }),
     });
 
     return await this.albumRepository.save(album);
@@ -58,7 +69,7 @@ export class AlbumService {
 
   async findAll(): Promise<Album[]> {
     return await this.albumRepository.find({
-      relations: ['artist', 'genres', 'coverGallery'],
+      relations: ['artist', 'genres', 'coverGallery', 'previews'],
       order: { createdAt: 'DESC' },
     });
   }
@@ -66,7 +77,7 @@ export class AlbumService {
   async findOne(id: string): Promise<Album> {
     const album = await this.albumRepository.findOne({
       where: { id },
-      relations: ['artist', 'genres', 'coverGallery'],
+      relations: ['artist', 'genres', 'coverGallery', 'previews'],
     });
 
     if (!album) {
@@ -79,7 +90,7 @@ export class AlbumService {
   async findBySlug(slug: string): Promise<Album> {
     const album = await this.albumRepository.findOne({
       where: { albumSlug: slug },
-      relations: ['artist', 'genres', 'coverGallery'],
+      relations: ['artist', 'genres', 'coverGallery', 'previews'],
     });
 
     if (!album) {
@@ -92,7 +103,7 @@ export class AlbumService {
   async findByArtist(artistId: string): Promise<Album[]> {
     return await this.albumRepository.find({
       where: { artistId },
-      relations: ['artist', 'genres', 'coverGallery'],
+      relations: ['artist', 'genres', 'coverGallery', 'previews'],
       order: { releaseDate: 'DESC' },
     });
   }
@@ -122,12 +133,17 @@ export class AlbumService {
       }
     }
 
-    Object.assign(album, {
-      ...updateAlbumDto,
-      ...(updateAlbumDto.releaseDate && {
-        releaseDate: new Date(updateAlbumDto.releaseDate),
-      }),
-    });
+    const updateData = { ...updateAlbumDto };
+    
+    // تبدیل releaseDate از string به number در صورت نیاز
+    if (updateData.releaseDate !== undefined) {
+      updateData.releaseDate =
+        typeof updateData.releaseDate === 'string'
+          ? parseInt(updateData.releaseDate, 10)
+          : updateData.releaseDate;
+    }
+
+    Object.assign(album, updateData);
 
     return await this.albumRepository.save(album);
   }
@@ -186,6 +202,50 @@ export class AlbumService {
     }
 
     await this.albumCoverGalleryRepository.remove(image);
+  }
+
+  // Preview management
+  async addPreview(
+    albumId: string,
+    createPreviewDto: CreateAlbumPreviewDto,
+  ): Promise<AlbumPreview> {
+    const album = await this.findOne(albumId);
+
+    const preview = this.albumPreviewRepository.create({
+      ...createPreviewDto,
+      albumId: album.id,
+    });
+
+    return await this.albumPreviewRepository.save(preview);
+  }
+
+  async updatePreview(
+    albumId: string,
+    previewId: string,
+    updatePreviewDto: UpdateAlbumPreviewDto,
+  ): Promise<AlbumPreview> {
+    const preview = await this.albumPreviewRepository.findOne({
+      where: { id: previewId, albumId },
+    });
+
+    if (!preview) {
+      throw new NotFoundException('پیش نمایش یافت نشد');
+    }
+
+    Object.assign(preview, updatePreviewDto);
+    return await this.albumPreviewRepository.save(preview);
+  }
+
+  async removePreview(albumId: string, previewId: string): Promise<void> {
+    const preview = await this.albumPreviewRepository.findOne({
+      where: { id: previewId, albumId },
+    });
+
+    if (!preview) {
+      throw new NotFoundException('پیش نمایش یافت نشد');
+    }
+
+    await this.albumPreviewRepository.remove(preview);
   }
 }
 

@@ -11,6 +11,7 @@ import {
 import { Artist } from '../../artists/entities/artist.entity';
 import { AlbumGenre } from './album-genre.entity';
 import { AlbumCoverGallery } from './album-cover-gallery.entity';
+import { AlbumPreview } from './album-preview.entity';
 
 @Entity('albums')
 export class Album {
@@ -39,8 +40,8 @@ export class Album {
   @Column({ type: 'text', array: true, default: [] })
   arrangers: string[];
 
-  @Column({ name: 'release_date', type: 'date', nullable: true })
-  releaseDate: Date;
+  @Column({ name: 'release_date', type: 'int', nullable: true })
+  releaseDate: number;
 
   @Column({ type: 'varchar', length: 255, nullable: true })
   publisher: string;
@@ -71,6 +72,9 @@ export class Album {
 
   @OneToMany(() => AlbumCoverGallery, (gallery) => gallery.album, { cascade: true })
   coverGallery: AlbumCoverGallery[];
+
+  @OneToMany(() => AlbumPreview, (preview) => preview.album, { cascade: true })
+  previews: AlbumPreview[];
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

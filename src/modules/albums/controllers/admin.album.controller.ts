@@ -25,9 +25,12 @@ import { CreateAlbumDto } from '../dto/create-album.dto';
 import { UpdateAlbumDto } from '../dto/update-album.dto';
 import { CreateAlbumGenreDto } from '../dto/create-album-genre.dto';
 import { CreateAlbumCoverGalleryDto } from '../dto/create-album-cover-gallery.dto';
+import { CreateAlbumPreviewDto } from '../dto/create-album-preview.dto';
+import { UpdateAlbumPreviewDto } from '../dto/update-album-preview.dto';
 import { Album } from '../entities/album.entity';
 import { AlbumGenre } from '../entities/album-genre.entity';
 import { AlbumCoverGallery } from '../entities/album-cover-gallery.entity';
+import { AlbumPreview } from '../entities/album-preview.entity';
 
 @ApiTags('admin-albums')
 @ApiBearerAuth('JWT-auth')
@@ -151,6 +154,50 @@ export class AdminAlbumController {
     @Param('imageId', ParseUUIDPipe) imageId: string,
   ) {
     return this.albumService.removeCoverImage(id, imageId);
+  }
+
+  // Preview management endpoints
+  @Post(':id/previews')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'افزودن پیش نمایش ترک', description: 'یک پیش نمایش ترک جدید به آلبوم اضافه می‌کند' })
+  @ApiParam({ name: 'id', description: 'شناسه یکتای آلبوم (UUID)', type: 'string' })
+  @ApiBody({ type: CreateAlbumPreviewDto })
+  @ApiResponse({ status: 201, description: 'پیش نمایش با موفقیت اضافه شد', type: AlbumPreview })
+  @ApiResponse({ status: 404, description: 'آلبوم یافت نشد' })
+  addPreview(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() createPreviewDto: CreateAlbumPreviewDto,
+  ) {
+    return this.albumService.addPreview(id, createPreviewDto);
+  }
+
+  @Patch(':id/previews/:previewId')
+  @ApiOperation({ summary: 'به‌روزرسانی پیش نمایش ترک', description: 'اطلاعات یک پیش نمایش ترک را به‌روزرسانی می‌کند' })
+  @ApiParam({ name: 'id', description: 'شناسه یکتای آلبوم (UUID)', type: 'string' })
+  @ApiParam({ name: 'previewId', description: 'شناسه یکتای پیش نمایش (UUID)', type: 'string' })
+  @ApiBody({ type: UpdateAlbumPreviewDto })
+  @ApiResponse({ status: 200, description: 'پیش نمایش با موفقیت به‌روزرسانی شد', type: AlbumPreview })
+  @ApiResponse({ status: 404, description: 'پیش نمایش یافت نشد' })
+  updatePreview(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('previewId', ParseUUIDPipe) previewId: string,
+    @Body() updatePreviewDto: UpdateAlbumPreviewDto,
+  ) {
+    return this.albumService.updatePreview(id, previewId, updatePreviewDto);
+  }
+
+  @Delete(':id/previews/:previewId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'حذف پیش نمایش ترک', description: 'یک پیش نمایش ترک را از آلبوم حذف می‌کند' })
+  @ApiParam({ name: 'id', description: 'شناسه یکتای آلبوم (UUID)', type: 'string' })
+  @ApiParam({ name: 'previewId', description: 'شناسه یکتای پیش نمایش (UUID)', type: 'string' })
+  @ApiResponse({ status: 204, description: 'پیش نمایش با موفقیت حذف شد' })
+  @ApiResponse({ status: 404, description: 'پیش نمایش یا آلبوم یافت نشد' })
+  removePreview(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('previewId', ParseUUIDPipe) previewId: string,
+  ) {
+    return this.albumService.removePreview(id, previewId);
   }
 }
 

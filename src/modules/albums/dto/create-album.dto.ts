@@ -7,10 +7,10 @@ import {
   IsNotEmpty,
   Matches,
   IsUUID,
-  IsDateString,
   IsNumber,
   Min,
   IsInt,
+  Max,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
@@ -50,10 +50,9 @@ export class CreateAlbumDto {
   @IsString({ each: true, message: 'هر تنظیم‌کننده باید یک رشته متنی باشد' })
   arrangers?: string[];
 
-  @ApiPropertyOptional({ description: 'تاریخ انتشار آلبوم', example: '2024-01-15' })
+  @ApiPropertyOptional({ description: 'سال انتشار آلبوم (میلادی یا شمسی)', example: 2024 })
   @IsOptional()
-  @IsDateString({}, { message: 'تاریخ انتشار باید یک تاریخ معتبر باشد' })
-  releaseDate?: string;
+  releaseDate?: number | string;
 
   @ApiPropertyOptional({ description: 'ناشر آلبوم', example: 'ماهور', maxLength: 255 })
   @IsOptional()
