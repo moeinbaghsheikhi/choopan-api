@@ -2,7 +2,7 @@ import {
   Controller,
   Get,
   Param,
-  ParseUUIDPipe,
+  ParseIntPipe,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -27,10 +27,10 @@ export class ArtistController {
 
   @Get(':id')
   @ApiOperation({ summary: 'دریافت هنرمند با ID', description: 'اطلاعات یک هنرمند را با استفاده از شناسه برمی‌گرداند' })
-  @ApiParam({ name: 'id', description: 'شناسه یکتای هنرمند (UUID)', type: 'string' })
+  @ApiParam({ name: 'id', description: 'شناسه یکتای هنرمند', type: 'number' })
   @ApiResponse({ status: 200, description: 'هنرمند با موفقیت یافت شد', type: Artist })
   @ApiResponse({ status: 404, description: 'هنرمند یافت نشد' })
-  findOne(@Param('id', ParseUUIDPipe) id: string) {
+  findOne(@Param('id', ParseIntPipe) id: number) {
     return this.artistService.findOne(id);
   }
 

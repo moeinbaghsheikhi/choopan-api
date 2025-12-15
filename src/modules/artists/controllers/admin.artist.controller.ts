@@ -8,7 +8,7 @@ import {
   Delete,
   HttpCode,
   HttpStatus,
-  ParseUUIDPipe,
+  ParseIntPipe,
   Query,
 } from '@nestjs/common';
 import {
@@ -62,22 +62,22 @@ export class AdminArtistController {
 
   @Get(':id')
   @ApiOperation({ summary: 'دریافت هنرمند با ID (ادمین)', description: 'اطلاعات یک هنرمند را با استفاده از شناسه برمی‌گرداند' })
-  @ApiParam({ name: 'id', description: 'شناسه یکتای هنرمند (UUID)', type: 'string' })
+  @ApiParam({ name: 'id', description: 'شناسه یکتای هنرمند', type: 'number' })
   @ApiResponse({ status: 200, description: 'هنرمند با موفقیت یافت شد', type: Artist })
   @ApiResponse({ status: 404, description: 'هنرمند یافت نشد' })
-  findOne(@Param('id', ParseUUIDPipe) id: string) {
+  findOne(@Param('id', ParseIntPipe) id: number) {
     return this.artistService.findOne(id);
   }
 
   @Patch(':id')
   @ApiOperation({ summary: 'به‌روزرسانی هنرمند', description: 'اطلاعات یک هنرمند را به‌روزرسانی می‌کند' })
-  @ApiParam({ name: 'id', description: 'شناسه یکتای هنرمند (UUID)', type: 'string' })
+  @ApiParam({ name: 'id', description: 'شناسه یکتای هنرمند', type: 'number' })
   @ApiBody({ type: UpdateArtistDto })
   @ApiResponse({ status: 200, description: 'هنرمند با موفقیت به‌روزرسانی شد', type: Artist })
   @ApiResponse({ status: 404, description: 'هنرمند یافت نشد' })
   @ApiResponse({ status: 409, description: 'نامک جدید قبلاً استفاده شده است' })
   update(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id', ParseIntPipe) id: number,
     @Body() updateArtistDto: UpdateArtistDto,
   ) {
     return this.artistService.update(id, updateArtistDto);
@@ -86,10 +86,10 @@ export class AdminArtistController {
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'حذف هنرمند', description: 'یک هنرمند را از سیستم حذف می‌کند' })
-  @ApiParam({ name: 'id', description: 'شناسه یکتای هنرمند (UUID)', type: 'string' })
+  @ApiParam({ name: 'id', description: 'شناسه یکتای هنرمند', type: 'number' })
   @ApiResponse({ status: 204, description: 'هنرمند با موفقیت حذف شد' })
   @ApiResponse({ status: 404, description: 'هنرمند یافت نشد' })
-  remove(@Param('id', ParseUUIDPipe) id: string) {
+  remove(@Param('id', ParseIntPipe) id: number) {
     return this.artistService.remove(id);
   }
 
@@ -97,12 +97,12 @@ export class AdminArtistController {
   @Post(':id/images')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'افزودن تصویر به آلبوم هنرمند', description: 'یک تصویر جدید به آلبوم تصاویر هنرمند اضافه می‌کند' })
-  @ApiParam({ name: 'id', description: 'شناسه یکتای هنرمند (UUID)', type: 'string' })
+  @ApiParam({ name: 'id', description: 'شناسه یکتای هنرمند', type: 'number' })
   @ApiBody({ type: CreateArtistImageDto })
   @ApiResponse({ status: 201, description: 'تصویر با موفقیت اضافه شد', type: ArtistImage })
   @ApiResponse({ status: 404, description: 'هنرمند یافت نشد' })
   addImage(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id', ParseIntPipe) id: number,
     @Body() createImageDto: CreateArtistImageDto,
   ) {
     return this.artistService.addImage(id, createImageDto);
@@ -111,27 +111,27 @@ export class AdminArtistController {
   @Delete(':id/images/:imageId')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'حذف تصویر از آلبوم', description: 'یک تصویر را از آلبوم هنرمند حذف می‌کند' })
-  @ApiParam({ name: 'id', description: 'شناسه یکتای هنرمند (UUID)', type: 'string' })
-  @ApiParam({ name: 'imageId', description: 'شناسه یکتای تصویر (UUID)', type: 'string' })
+  @ApiParam({ name: 'id', description: 'شناسه یکتای هنرمند', type: 'number' })
+  @ApiParam({ name: 'imageId', description: 'شناسه یکتای تصویر', type: 'number' })
   @ApiResponse({ status: 204, description: 'تصویر با موفقیت حذف شد' })
   @ApiResponse({ status: 404, description: 'تصویر یا هنرمند یافت نشد' })
   removeImage(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Param('imageId', ParseUUIDPipe) imageId: string,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('imageId', ParseIntPipe) imageId: number,
   ) {
     return this.artistService.removeImage(id, imageId);
   }
 
   @Patch(':id/images/:imageId/order')
   @ApiOperation({ summary: 'تغییر ترتیب تصویر', description: 'ترتیب نمایش یک تصویر در آلبوم را تغییر می‌دهد' })
-  @ApiParam({ name: 'id', description: 'شناسه یکتای هنرمند (UUID)', type: 'string' })
-  @ApiParam({ name: 'imageId', description: 'شناسه یکتای تصویر (UUID)', type: 'string' })
+  @ApiParam({ name: 'id', description: 'شناسه یکتای هنرمند', type: 'number' })
+  @ApiParam({ name: 'imageId', description: 'شناسه یکتای تصویر', type: 'number' })
   @ApiBody({ type: UpdateImageOrderDto })
   @ApiResponse({ status: 200, description: 'ترتیب تصویر با موفقیت تغییر کرد', type: ArtistImage })
   @ApiResponse({ status: 404, description: 'تصویر یافت نشد' })
   updateImageOrder(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Param('imageId', ParseUUIDPipe) imageId: string,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('imageId', ParseIntPipe) imageId: number,
     @Body() updateOrderDto: UpdateImageOrderDto,
   ) {
     return this.artistService.updateImageOrder(id, imageId, updateOrderDto.order);

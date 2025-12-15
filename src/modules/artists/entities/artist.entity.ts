@@ -10,8 +10,8 @@ import { ArtistImage } from './artist-image.entity';
 
 @Entity('artists')
 export class Artist {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+  @PrimaryGeneratedColumn()
+  id: number;
 
   @Column({ type: 'varchar', length: 255 })
   name: string;

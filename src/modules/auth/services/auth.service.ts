@@ -16,7 +16,7 @@ import { VerifyOTPDto } from '../dto/verify-otp.dto';
 import { User } from '../../users/entities/user.entity';
 
 export interface JwtPayload {
-  sub: string;
+  sub: number;
   email?: string;
   phone?: string;
   role: string;
@@ -25,7 +25,7 @@ export interface JwtPayload {
 export interface AuthResponse {
   access_token: string;
   user: {
-    id: string;
+    id: number;
     email?: string;
     phone?: string;
     firstName?: string;

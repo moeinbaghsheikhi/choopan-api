@@ -15,11 +15,11 @@ import { AlbumPreview } from './album-preview.entity';
 
 @Entity('albums')
 export class Album {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+  @PrimaryGeneratedColumn()
+  id: number;
 
-  @Column({ name: 'artist_id', type: 'uuid' })
-  artistId: string;
+  @Column({ name: 'artist_id', type: 'int' })
+  artistId: number;
 
   @ManyToOne(() => Artist, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'artist_id' })

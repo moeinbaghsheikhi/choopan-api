@@ -45,7 +45,7 @@ export class ArtistService {
     });
   }
 
-  async findOne(id: string): Promise<Artist> {
+  async findOne(id: number): Promise<Artist> {
     const artist = await this.artistRepository.findOne({
       where: { id },
       relations: ['images'],
@@ -71,7 +71,7 @@ export class ArtistService {
     return artist;
   }
 
-  async update(id: string, updateArtistDto: UpdateArtistDto): Promise<Artist> {
+  async update(id: number, updateArtistDto: UpdateArtistDto): Promise<Artist> {
     const artist = await this.findOne(id);
 
     // Check if slug is being updated and if it already exists
@@ -89,14 +89,14 @@ export class ArtistService {
     return await this.artistRepository.save(artist);
   }
 
-  async remove(id: string): Promise<void> {
+  async remove(id: number): Promise<void> {
     const artist = await this.findOne(id);
     await this.artistRepository.remove(artist);
   }
 
   // Image management methods
   async addImage(
-    artistId: string,
+    artistId: number,
     createImageDto: CreateArtistImageDto,
   ): Promise<ArtistImage> {
     const artist = await this.findOne(artistId);
@@ -109,7 +109,7 @@ export class ArtistService {
     return await this.artistImageRepository.save(image);
   }
 
-  async removeImage(artistId: string, imageId: string): Promise<void> {
+  async removeImage(artistId: number, imageId: number): Promise<void> {
     const image = await this.artistImageRepository.findOne({
       where: { id: imageId, artistId },
     });
@@ -122,8 +122,8 @@ export class ArtistService {
   }
 
   async updateImageOrder(
-    artistId: string,
-    imageId: string,
+    artistId: number,
+    imageId: number,
     order: number,
   ): Promise<ArtistImage> {
     const image = await this.artistImageRepository.findOne({

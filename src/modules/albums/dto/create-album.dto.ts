@@ -6,7 +6,6 @@ import {
   MaxLength,
   IsNotEmpty,
   Matches,
-  IsUUID,
   IsNumber,
   Min,
   IsInt,
@@ -15,10 +14,10 @@ import {
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateAlbumDto {
-  @ApiProperty({ description: 'شناسه هنرمند', example: 'uuid-here' })
+  @ApiProperty({ description: 'شناسه هنرمند', example: 1 })
   @IsNotEmpty({ message: 'شناسه هنرمند الزامی است' })
-  @IsUUID('4', { message: 'شناسه هنرمند باید یک UUID معتبر باشد' })
-  artistId: string;
+  @IsInt({ message: 'شناسه هنرمند باید یک عدد صحیح باشد' })
+  artistId: number;
 
   @ApiPropertyOptional({ description: 'آدرس URL تصویر کاور اصلی', example: 'https://example.com/cover.jpg', maxLength: 500 })
   @IsOptional()

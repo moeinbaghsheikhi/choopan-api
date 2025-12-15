@@ -10,11 +10,11 @@ import { Artist } from './artist.entity';
 
 @Entity('artist_images')
 export class ArtistImage {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+  @PrimaryGeneratedColumn()
+  id: number;
 
-  @Column({ name: 'artist_id', type: 'uuid' })
-  artistId: string;
+  @Column({ name: 'artist_id', type: 'int' })
+  artistId: number;
 
   @ManyToOne(() => Artist, (artist) => artist.images, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'artist_id' })

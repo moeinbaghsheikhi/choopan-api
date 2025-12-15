@@ -10,11 +10,11 @@ import { Album } from './album.entity';
 
 @Entity('album_genres')
 export class AlbumGenre {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+  @PrimaryGeneratedColumn()
+  id: number;
 
-  @Column({ name: 'album_id', type: 'uuid' })
-  albumId: string;
+  @Column({ name: 'album_id', type: 'int' })
+  albumId: number;
 
   @ManyToOne(() => Album, (album) => album.genres, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'album_id' })

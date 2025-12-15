@@ -2,7 +2,7 @@ import {
   Controller,
   Get,
   Param,
-  ParseUUIDPipe,
+  ParseIntPipe,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -27,10 +27,10 @@ export class AlbumController {
 
   @Get(':id')
   @ApiOperation({ summary: 'دریافت آلبوم با ID', description: 'اطلاعات یک آلبوم را با استفاده از شناسه برمی‌گرداند' })
-  @ApiParam({ name: 'id', description: 'شناسه یکتای آلبوم (UUID)', type: 'string' })
+  @ApiParam({ name: 'id', description: 'شناسه یکتای آلبوم', type: 'number' })
   @ApiResponse({ status: 200, description: 'آلبوم با موفقیت یافت شد', type: Album })
   @ApiResponse({ status: 404, description: 'آلبوم یافت نشد' })
-  findOne(@Param('id', ParseUUIDPipe) id: string) {
+  findOne(@Param('id', ParseIntPipe) id: number) {
     return this.albumService.findOne(id);
   }
 
@@ -45,9 +45,9 @@ export class AlbumController {
 
   @Get('artist/:artistId')
   @ApiOperation({ summary: 'دریافت آلبوم‌های یک هنرمند', description: 'لیست آلبوم‌های یک هنرمند را برمی‌گرداند' })
-  @ApiParam({ name: 'artistId', description: 'شناسه یکتای هنرمند (UUID)', type: 'string' })
+  @ApiParam({ name: 'artistId', description: 'شناسه یکتای هنرمند', type: 'number' })
   @ApiResponse({ status: 200, description: 'لیست آلبوم‌ها با موفقیت برگردانده شد', type: [Album] })
-  findByArtist(@Param('artistId', ParseUUIDPipe) artistId: string) {
+  findByArtist(@Param('artistId', ParseIntPipe) artistId: number) {
     return this.albumService.findByArtist(artistId);
   }
 }

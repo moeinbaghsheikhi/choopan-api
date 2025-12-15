@@ -13,8 +13,8 @@ export enum OTPType {
 
 @Entity('otps')
 export class OTP {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+  @PrimaryGeneratedColumn()
+  id: number;
 
   @Column({ type: 'varchar', length: 255 })
   @Index()

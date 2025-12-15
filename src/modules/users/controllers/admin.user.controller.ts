@@ -8,7 +8,7 @@ import {
   Delete,
   HttpCode,
   HttpStatus,
-  ParseUUIDPipe,
+  ParseIntPipe,
   Query,
   UseGuards,
 } from '@nestjs/common';
@@ -54,22 +54,22 @@ export class AdminUserController {
 
   @Get(':id')
   @ApiOperation({ summary: 'دریافت کاربر با ID (ادمین)', description: 'اطلاعات یک کاربر را با استفاده از شناسه برمی‌گرداند' })
-  @ApiParam({ name: 'id', description: 'شناسه یکتای کاربر (UUID)', type: 'string' })
+  @ApiParam({ name: 'id', description: 'شناسه یکتای کاربر', type: 'number' })
   @ApiResponse({ status: 200, description: 'کاربر با موفقیت یافت شد', type: User })
   @ApiResponse({ status: 404, description: 'کاربر یافت نشد' })
-  findOne(@Param('id', ParseUUIDPipe) id: string) {
+  findOne(@Param('id', ParseIntPipe) id: number) {
     return this.userService.findOne(id);
   }
 
   @Patch(':id')
   @ApiOperation({ summary: 'به‌روزرسانی کاربر', description: 'اطلاعات یک کاربر را به‌روزرسانی می‌کند' })
-  @ApiParam({ name: 'id', description: 'شناسه یکتای کاربر (UUID)', type: 'string' })
+  @ApiParam({ name: 'id', description: 'شناسه یکتای کاربر', type: 'number' })
   @ApiBody({ type: UpdateUserDto })
   @ApiResponse({ status: 200, description: 'کاربر با موفقیت به‌روزرسانی شد', type: User })
   @ApiResponse({ status: 404, description: 'کاربر یافت نشد' })
   @ApiResponse({ status: 409, description: 'ایمیل یا شماره موبایل جدید قبلاً استفاده شده است' })
   update(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id', ParseIntPipe) id: number,
     @Body() updateUserDto: UpdateUserDto,
   ) {
     return this.userService.update(id, updateUserDto);
@@ -78,10 +78,10 @@ export class AdminUserController {
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'حذف کاربر', description: 'یک کاربر را از سیستم حذف می‌کند' })
-  @ApiParam({ name: 'id', description: 'شناسه یکتای کاربر (UUID)', type: 'string' })
+  @ApiParam({ name: 'id', description: 'شناسه یکتای کاربر', type: 'number' })
   @ApiResponse({ status: 204, description: 'کاربر با موفقیت حذف شد' })
   @ApiResponse({ status: 404, description: 'کاربر یافت نشد' })
-  remove(@Param('id', ParseUUIDPipe) id: string) {
+  remove(@Param('id', ParseIntPipe) id: number) {
     return this.userService.remove(id);
   }
 }

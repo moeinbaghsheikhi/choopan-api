@@ -8,7 +8,7 @@ import {
   Delete,
   HttpCode,
   HttpStatus,
-  ParseUUIDPipe,
+  ParseIntPipe,
   Query,
 } from '@nestjs/common';
 import {
@@ -67,22 +67,22 @@ export class AdminAlbumController {
 
   @Get(':id')
   @ApiOperation({ summary: 'دریافت آلبوم با ID (ادمین)', description: 'اطلاعات یک آلبوم را با استفاده از شناسه برمی‌گرداند' })
-  @ApiParam({ name: 'id', description: 'شناسه یکتای آلبوم (UUID)', type: 'string' })
+  @ApiParam({ name: 'id', description: 'شناسه یکتای آلبوم', type: 'number' })
   @ApiResponse({ status: 200, description: 'آلبوم با موفقیت یافت شد', type: Album })
   @ApiResponse({ status: 404, description: 'آلبوم یافت نشد' })
-  findOne(@Param('id', ParseUUIDPipe) id: string) {
+  findOne(@Param('id', ParseIntPipe) id: number) {
     return this.albumService.findOne(id);
   }
 
   @Patch(':id')
   @ApiOperation({ summary: 'به‌روزرسانی آلبوم', description: 'اطلاعات یک آلبوم را به‌روزرسانی می‌کند' })
-  @ApiParam({ name: 'id', description: 'شناسه یکتای آلبوم (UUID)', type: 'string' })
+  @ApiParam({ name: 'id', description: 'شناسه یکتای آلبوم', type: 'number' })
   @ApiBody({ type: UpdateAlbumDto })
   @ApiResponse({ status: 200, description: 'آلبوم با موفقیت به‌روزرسانی شد', type: Album })
   @ApiResponse({ status: 404, description: 'آلبوم یافت نشد' })
   @ApiResponse({ status: 409, description: 'نامک جدید قبلاً استفاده شده است' })
   update(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id', ParseIntPipe) id: number,
     @Body() updateAlbumDto: UpdateAlbumDto,
   ) {
     return this.albumService.update(id, updateAlbumDto);
@@ -91,10 +91,10 @@ export class AdminAlbumController {
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'حذف آلبوم', description: 'یک آلبوم را از سیستم حذف می‌کند' })
-  @ApiParam({ name: 'id', description: 'شناسه یکتای آلبوم (UUID)', type: 'string' })
+  @ApiParam({ name: 'id', description: 'شناسه یکتای آلبوم', type: 'number' })
   @ApiResponse({ status: 204, description: 'آلبوم با موفقیت حذف شد' })
   @ApiResponse({ status: 404, description: 'آلبوم یافت نشد' })
-  remove(@Param('id', ParseUUIDPipe) id: string) {
+  remove(@Param('id', ParseIntPipe) id: number) {
     return this.albumService.remove(id);
   }
 
@@ -102,12 +102,12 @@ export class AdminAlbumController {
   @Post(':id/genres')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'افزودن سبک موسیقی به آلبوم', description: 'یک سبک موسیقی جدید به آلبوم اضافه می‌کند' })
-  @ApiParam({ name: 'id', description: 'شناسه یکتای آلبوم (UUID)', type: 'string' })
+  @ApiParam({ name: 'id', description: 'شناسه یکتای آلبوم', type: 'number' })
   @ApiBody({ type: CreateAlbumGenreDto })
   @ApiResponse({ status: 201, description: 'سبک موسیقی با موفقیت اضافه شد', type: AlbumGenre })
   @ApiResponse({ status: 404, description: 'آلبوم یافت نشد' })
   addGenre(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id', ParseIntPipe) id: number,
     @Body() createGenreDto: CreateAlbumGenreDto,
   ) {
     return this.albumService.addGenre(id, createGenreDto);
@@ -116,13 +116,13 @@ export class AdminAlbumController {
   @Delete(':id/genres/:genreId')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'حذف سبک موسیقی از آلبوم', description: 'یک سبک موسیقی را از آلبوم حذف می‌کند' })
-  @ApiParam({ name: 'id', description: 'شناسه یکتای آلبوم (UUID)', type: 'string' })
-  @ApiParam({ name: 'genreId', description: 'شناسه یکتای سبک موسیقی (UUID)', type: 'string' })
+  @ApiParam({ name: 'id', description: 'شناسه یکتای آلبوم', type: 'number' })
+  @ApiParam({ name: 'genreId', description: 'شناسه یکتای سبک موسیقی', type: 'number' })
   @ApiResponse({ status: 204, description: 'سبک موسیقی با موفقیت حذف شد' })
   @ApiResponse({ status: 404, description: 'سبک موسیقی یا آلبوم یافت نشد' })
   removeGenre(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Param('genreId', ParseUUIDPipe) genreId: string,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('genreId', ParseIntPipe) genreId: number,
   ) {
     return this.albumService.removeGenre(id, genreId);
   }
@@ -131,12 +131,12 @@ export class AdminAlbumController {
   @Post(':id/cover-gallery')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'افزودن تصویر به گالری کاور', description: 'یک تصویر جدید به گالری کاور آلبوم اضافه می‌کند' })
-  @ApiParam({ name: 'id', description: 'شناسه یکتای آلبوم (UUID)', type: 'string' })
+  @ApiParam({ name: 'id', description: 'شناسه یکتای آلبوم', type: 'number' })
   @ApiBody({ type: CreateAlbumCoverGalleryDto })
   @ApiResponse({ status: 201, description: 'تصویر با موفقیت اضافه شد', type: AlbumCoverGallery })
   @ApiResponse({ status: 404, description: 'آلبوم یافت نشد' })
   addCoverImage(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id', ParseIntPipe) id: number,
     @Body() createGalleryDto: CreateAlbumCoverGalleryDto,
   ) {
     return this.albumService.addCoverImage(id, createGalleryDto);
@@ -145,13 +145,13 @@ export class AdminAlbumController {
   @Delete(':id/cover-gallery/:imageId')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'حذف تصویر از گالری کاور', description: 'یک تصویر را از گالری کاور آلبوم حذف می‌کند' })
-  @ApiParam({ name: 'id', description: 'شناسه یکتای آلبوم (UUID)', type: 'string' })
-  @ApiParam({ name: 'imageId', description: 'شناسه یکتای تصویر (UUID)', type: 'string' })
+  @ApiParam({ name: 'id', description: 'شناسه یکتای آلبوم', type: 'number' })
+  @ApiParam({ name: 'imageId', description: 'شناسه یکتای تصویر', type: 'number' })
   @ApiResponse({ status: 204, description: 'تصویر با موفقیت حذف شد' })
   @ApiResponse({ status: 404, description: 'تصویر یا آلبوم یافت نشد' })
   removeCoverImage(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Param('imageId', ParseUUIDPipe) imageId: string,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('imageId', ParseIntPipe) imageId: number,
   ) {
     return this.albumService.removeCoverImage(id, imageId);
   }
@@ -160,12 +160,12 @@ export class AdminAlbumController {
   @Post(':id/previews')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'افزودن پیش نمایش ترک', description: 'یک پیش نمایش ترک جدید به آلبوم اضافه می‌کند' })
-  @ApiParam({ name: 'id', description: 'شناسه یکتای آلبوم (UUID)', type: 'string' })
+  @ApiParam({ name: 'id', description: 'شناسه یکتای آلبوم', type: 'number' })
   @ApiBody({ type: CreateAlbumPreviewDto })
   @ApiResponse({ status: 201, description: 'پیش نمایش با موفقیت اضافه شد', type: AlbumPreview })
   @ApiResponse({ status: 404, description: 'آلبوم یافت نشد' })
   addPreview(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id', ParseIntPipe) id: number,
     @Body() createPreviewDto: CreateAlbumPreviewDto,
   ) {
     return this.albumService.addPreview(id, createPreviewDto);
@@ -173,14 +173,14 @@ export class AdminAlbumController {
 
   @Patch(':id/previews/:previewId')
   @ApiOperation({ summary: 'به‌روزرسانی پیش نمایش ترک', description: 'اطلاعات یک پیش نمایش ترک را به‌روزرسانی می‌کند' })
-  @ApiParam({ name: 'id', description: 'شناسه یکتای آلبوم (UUID)', type: 'string' })
-  @ApiParam({ name: 'previewId', description: 'شناسه یکتای پیش نمایش (UUID)', type: 'string' })
+  @ApiParam({ name: 'id', description: 'شناسه یکتای آلبوم', type: 'number' })
+  @ApiParam({ name: 'previewId', description: 'شناسه یکتای پیش نمایش', type: 'number' })
   @ApiBody({ type: UpdateAlbumPreviewDto })
   @ApiResponse({ status: 200, description: 'پیش نمایش با موفقیت به‌روزرسانی شد', type: AlbumPreview })
   @ApiResponse({ status: 404, description: 'پیش نمایش یافت نشد' })
   updatePreview(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Param('previewId', ParseUUIDPipe) previewId: string,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('previewId', ParseIntPipe) previewId: number,
     @Body() updatePreviewDto: UpdateAlbumPreviewDto,
   ) {
     return this.albumService.updatePreview(id, previewId, updatePreviewDto);
@@ -189,13 +189,13 @@ export class AdminAlbumController {
   @Delete(':id/previews/:previewId')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'حذف پیش نمایش ترک', description: 'یک پیش نمایش ترک را از آلبوم حذف می‌کند' })
-  @ApiParam({ name: 'id', description: 'شناسه یکتای آلبوم (UUID)', type: 'string' })
-  @ApiParam({ name: 'previewId', description: 'شناسه یکتای پیش نمایش (UUID)', type: 'string' })
+  @ApiParam({ name: 'id', description: 'شناسه یکتای آلبوم', type: 'number' })
+  @ApiParam({ name: 'previewId', description: 'شناسه یکتای پیش نمایش', type: 'number' })
   @ApiResponse({ status: 204, description: 'پیش نمایش با موفقیت حذف شد' })
   @ApiResponse({ status: 404, description: 'پیش نمایش یا آلبوم یافت نشد' })
   removePreview(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Param('previewId', ParseUUIDPipe) previewId: string,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('previewId', ParseIntPipe) previewId: number,
   ) {
     return this.albumService.removePreview(id, previewId);
   }

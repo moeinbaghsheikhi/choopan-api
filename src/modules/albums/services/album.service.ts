@@ -74,7 +74,7 @@ export class AlbumService {
     });
   }
 
-  async findOne(id: string): Promise<Album> {
+  async findOne(id: number): Promise<Album> {
     const album = await this.albumRepository.findOne({
       where: { id },
       relations: ['artist', 'genres', 'coverGallery', 'previews'],
@@ -100,7 +100,7 @@ export class AlbumService {
     return album;
   }
 
-  async findByArtist(artistId: string): Promise<Album[]> {
+  async findByArtist(artistId: number): Promise<Album[]> {
     return await this.albumRepository.find({
       where: { artistId },
       relations: ['artist', 'genres', 'coverGallery', 'previews'],
@@ -108,7 +108,7 @@ export class AlbumService {
     });
   }
 
-  async update(id: string, updateAlbumDto: UpdateAlbumDto): Promise<Album> {
+  async update(id: number, updateAlbumDto: UpdateAlbumDto): Promise<Album> {
     const album = await this.findOne(id);
 
     // بررسی تغییر artistId
@@ -148,13 +148,13 @@ export class AlbumService {
     return await this.albumRepository.save(album);
   }
 
-  async remove(id: string): Promise<void> {
+  async remove(id: number): Promise<void> {
     const album = await this.findOne(id);
     await this.albumRepository.remove(album);
   }
 
   // Genre management
-  async addGenre(albumId: string, createGenreDto: CreateAlbumGenreDto): Promise<AlbumGenre> {
+  async addGenre(albumId: number, createGenreDto: CreateAlbumGenreDto): Promise<AlbumGenre> {
     const album = await this.findOne(albumId);
 
     const genre = this.albumGenreRepository.create({
@@ -165,7 +165,7 @@ export class AlbumService {
     return await this.albumGenreRepository.save(genre);
   }
 
-  async removeGenre(albumId: string, genreId: string): Promise<void> {
+  async removeGenre(albumId: number, genreId: number): Promise<void> {
     const genre = await this.albumGenreRepository.findOne({
       where: { id: genreId, albumId },
     });
@@ -179,7 +179,7 @@ export class AlbumService {
 
   // Cover Gallery management
   async addCoverImage(
-    albumId: string,
+    albumId: number,
     createGalleryDto: CreateAlbumCoverGalleryDto,
   ): Promise<AlbumCoverGallery> {
     const album = await this.findOne(albumId);
@@ -192,7 +192,7 @@ export class AlbumService {
     return await this.albumCoverGalleryRepository.save(gallery);
   }
 
-  async removeCoverImage(albumId: string, imageId: string): Promise<void> {
+  async removeCoverImage(albumId: number, imageId: number): Promise<void> {
     const image = await this.albumCoverGalleryRepository.findOne({
       where: { id: imageId, albumId },
     });
@@ -206,7 +206,7 @@ export class AlbumService {
 
   // Preview management
   async addPreview(
-    albumId: string,
+    albumId: number,
     createPreviewDto: CreateAlbumPreviewDto,
   ): Promise<AlbumPreview> {
     const album = await this.findOne(albumId);
@@ -220,8 +220,8 @@ export class AlbumService {
   }
 
   async updatePreview(
-    albumId: string,
-    previewId: string,
+    albumId: number,
+    previewId: number,
     updatePreviewDto: UpdateAlbumPreviewDto,
   ): Promise<AlbumPreview> {
     const preview = await this.albumPreviewRepository.findOne({
@@ -236,7 +236,7 @@ export class AlbumService {
     return await this.albumPreviewRepository.save(preview);
   }
 
-  async removePreview(albumId: string, previewId: string): Promise<void> {
+  async removePreview(albumId: number, previewId: number): Promise<void> {
     const preview = await this.albumPreviewRepository.findOne({
       where: { id: previewId, albumId },
     });
