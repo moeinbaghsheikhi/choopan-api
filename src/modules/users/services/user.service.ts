@@ -8,6 +8,7 @@ import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { User } from '../entities/user.entity';
 import { UpdateUserDto } from '../dto/update-user.dto';
+import { PaginationDto, PaginatedResponse } from '../../../common/dto/pagination.dto';
 
 @Injectable()
 export class UserService {
@@ -46,10 +47,45 @@ export class UserService {
     return await this.userRepository.save(user);
   }
 
-  async findAll(): Promise<User[]> {
-    return await this.userRepository.find({
-      order: { createdAt: 'DESC' },
-    });
+  async findAll(paginationDto?: PaginationDto): Promise<User[] | PaginatedResponse<User>> {
+    const page = paginationDto?.page || 1;
+    const limit = paginationDto?.limit || 10;
+    const search = paginationDto?.search;
+
+    const queryBuilder = this.userRepository.createQueryBuilder('user')
+      .orderBy('user.createdAt', 'DESC');
+
+    // اعمال فیلتر جستجو
+    if (search) {
+      queryBuilder.where(
+        '(user.firstName LIKE :search OR user.lastName LIKE :search OR user.email LIKE :search OR user.phone LIKE :search)',
+        { search: `%${search}%` }
+      );
+    }
+
+    // اگر pagination درخواست شده باشد
+    if (paginationDto) {
+      const skip = (page - 1) * limit;
+      queryBuilder.skip(skip).take(limit);
+
+      const [data, total] = await queryBuilder.getManyAndCount();
+      const totalPages = Math.ceil(total / limit);
+
+      return {
+        data,
+        meta: {
+          total,
+          page,
+          limit,
+          totalPages,
+          hasNextPage: page < totalPages,
+          hasPreviousPage: page > 1,
+        },
+      };
+    }
+
+    // اگر pagination درخواست نشده باشد، همه رکوردها را برمی‌گرداند
+    return await queryBuilder.getMany();
   }
 
   async findOne(id: number): Promise<User> {

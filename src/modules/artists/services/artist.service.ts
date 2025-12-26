@@ -4,12 +4,13 @@ import {
   ConflictException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, Like } from 'typeorm';
 import { Artist } from '../entities/artist.entity';
 import { ArtistImage } from '../entities/artist-image.entity';
 import { CreateArtistDto } from '../dto/create-artist.dto';
 import { UpdateArtistDto } from '../dto/update-artist.dto';
 import { CreateArtistImageDto } from '../dto/create-artist-image.dto';
+import { PaginationDto, PaginatedResponse } from '../../../common/dto/pagination.dto';
 
 @Injectable()
 export class ArtistService {
@@ -38,11 +39,43 @@ export class ArtistService {
     return await this.artistRepository.save(artist);
   }
 
-  async findAll(): Promise<Artist[]> {
-    return await this.artistRepository.find({
-      relations: ['images'],
-      order: { createdAt: 'DESC' },
-    });
+  async findAll(paginationDto?: PaginationDto): Promise<Artist[] | PaginatedResponse<Artist>> {
+    const page = paginationDto?.page || 1;
+    const limit = paginationDto?.limit || 10;
+    const search = paginationDto?.search;
+
+    const queryBuilder = this.artistRepository.createQueryBuilder('artist')
+      .leftJoinAndSelect('artist.images', 'images')
+      .orderBy('artist.createdAt', 'DESC');
+
+    // اعمال فیلتر جستجو
+    if (search) {
+      queryBuilder.where('artist.name LIKE :search', { search: `%${search}%` });
+    }
+
+    // اگر pagination درخواست شده باشد
+    if (paginationDto) {
+      const skip = (page - 1) * limit;
+      queryBuilder.skip(skip).take(limit);
+
+      const [data, total] = await queryBuilder.getManyAndCount();
+      const totalPages = Math.ceil(total / limit);
+
+      return {
+        data,
+        meta: {
+          total,
+          page,
+          limit,
+          totalPages,
+          hasNextPage: page < totalPages,
+          hasPreviousPage: page > 1,
+        },
+      };
+    }
+
+    // اگر pagination درخواست نشده باشد، همه رکوردها را برمی‌گرداند
+    return await queryBuilder.getMany();
   }
 
   async findOne(id: number): Promise<Artist> {

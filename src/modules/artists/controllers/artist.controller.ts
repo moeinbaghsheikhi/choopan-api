@@ -12,7 +12,9 @@ import {
 } from '@nestjs/swagger';
 import { ArtistService } from '../services/artist.service';
 import { Artist } from '../entities/artist.entity';
+import { Public } from 'src/modules/auth/decorators';
 
+@Public() 
 @ApiTags('artists')
 @Controller('artists')
 export class ArtistController {

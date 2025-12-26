@@ -27,6 +27,7 @@ import { CreateArtistImageDto } from '../dto/create-artist-image.dto';
 import { UpdateImageOrderDto } from '../dto/update-image-order.dto';
 import { Artist } from '../entities/artist.entity';
 import { ArtistImage } from '../entities/artist-image.entity';
+import { PaginationDto } from '../../../common/dto/pagination.dto';
 
 @ApiTags('admin-artists')
 @ApiBearerAuth('JWT-auth')
@@ -47,17 +48,9 @@ export class AdminArtistController {
 
   @Get()
   @ApiOperation({ summary: 'لیست هنرمندان (ادمین)', description: 'لیست همه هنرمندان را با امکان pagination و جستجو برمی‌گرداند' })
-  @ApiQuery({ name: 'page', required: false, description: 'شماره صفحه', example: '1' })
-  @ApiQuery({ name: 'limit', required: false, description: 'تعداد آیتم در هر صفحه', example: '10' })
-  @ApiQuery({ name: 'search', required: false, description: 'جستجو در نام هنرمند', example: 'ابی' })
   @ApiResponse({ status: 200, description: 'لیست هنرمندان با موفقیت برگردانده شد', type: [Artist] })
-  findAll(
-    @Query('page') page?: string,
-    @Query('limit') limit?: string,
-    @Query('search') search?: string,
-  ) {
-    // TODO: Add pagination and search functionality
-    return this.artistService.findAll();
+  findAll(@Query() paginationDto: PaginationDto) {
+    return this.artistService.findAll(paginationDto);
   }
 
   @Get(':id')

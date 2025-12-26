@@ -8,6 +8,8 @@ import { ArtistsModule } from './modules/artists/artists.module';
 import { AlbumsModule } from './modules/albums/albums.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
+import { BlogModule } from './modules/blog/blog.module';
+import { OrdersModule } from './modules/orders/orders.module';
 import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard';
 import appConfig from './config/app.config';
 
@@ -18,11 +20,13 @@ import appConfig from './config/app.config';
       load: [appConfig],
       envFilePath: '.env',
     }),
+    AuthModule,
     DatabaseModule,
     ArtistsModule,
     AlbumsModule,
-    AuthModule,
     UsersModule,
+    BlogModule,
+    OrdersModule,
   ],
   controllers: [AppController],
   providers: [

@@ -31,6 +31,8 @@ async function bootstrap() {
     .addTag('albums', 'Albums endpoints for website')
     .addTag('auth', 'Authentication endpoints')
     .addTag('users', 'User endpoints')
+    .addTag('blog', 'Blog endpoints for website')
+    .addTag('orders', 'Order endpoints for website')
     .build();
 
   const websiteDocument = SwaggerModule.createDocument(app, websiteConfig, {
@@ -39,10 +41,15 @@ async function bootstrap() {
     operationIdFactory: (controllerKey: string, methodKey: string) => methodKey,
   });
 
-  // فیلتر کردن route های admin از website documentation
+  // فیلتر کردن route های admin از website documentation (به جز روت‌های احراز هویت)
   if (websiteDocument.paths) {
     Object.keys(websiteDocument.paths).forEach((path) => {
-      if (path.includes('/admin')) {
+      // حذف روت‌های admin اما نگه داشتن روت‌های auth
+      // path می‌تواند به صورت /api/v1/admin/... یا /api/v1/auth/... باشد
+      const isAdminRoute = path.includes('/admin');
+      const isAuthRoute = path.includes('/auth');
+      
+      if (isAdminRoute && !isAuthRoute) {
         delete websiteDocument.paths[path];
       }
     });
@@ -61,6 +68,9 @@ async function bootstrap() {
     .addTag('admin-artists', 'Admin artists management endpoints')
     .addTag('admin-albums', 'Admin albums management endpoints')
     .addTag('admin-users', 'Admin users management endpoints')
+    .addTag('admin-blog', 'Admin blog management endpoints')
+    .addTag('admin-orders', 'Admin orders management endpoints')
+    .addTag('auth', 'Authentication endpoints')
     .addBearerAuth(
       {
         type: 'http',
@@ -80,10 +90,15 @@ async function bootstrap() {
     operationIdFactory: (controllerKey: string, methodKey: string) => methodKey,
   });
 
-  // فیلتر کردن route های غیر admin از admin documentation
+  // فیلتر کردن route های غیر admin از admin documentation (به جز روت‌های احراز هویت)
   if (adminDocument.paths) {
     Object.keys(adminDocument.paths).forEach((path) => {
-      if (!path.includes('/admin')) {
+      // نگه داشتن روت‌های admin و auth، حذف بقیه
+      // path می‌تواند به صورت /api/v1/admin/... یا /api/v1/auth/... باشد
+      const isAdminRoute = path.includes('/admin');
+      const isAuthRoute = path.includes('/auth');
+      
+      if (!isAdminRoute && !isAuthRoute) {
         delete adminDocument.paths[path];
       }
     });

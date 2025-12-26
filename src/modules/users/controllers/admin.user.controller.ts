@@ -28,6 +28,7 @@ import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../../auth/guards/roles.guard';
 import { Roles } from '../../auth/decorators/roles.decorator';
 import { UserRole } from '../entities/user.entity';
+import { PaginationDto } from '../../../common/dto/pagination.dto';
 
 @ApiTags('admin-users')
 @ApiBearerAuth('JWT-auth')
@@ -39,17 +40,9 @@ export class AdminUserController {
 
   @Get()
   @ApiOperation({ summary: 'لیست کاربران (ادمین)', description: 'لیست همه کاربران را با امکان pagination و جستجو برمی‌گرداند' })
-  @ApiQuery({ name: 'page', required: false, description: 'شماره صفحه', example: '1' })
-  @ApiQuery({ name: 'limit', required: false, description: 'تعداد آیتم در هر صفحه', example: '10' })
-  @ApiQuery({ name: 'search', required: false, description: 'جستجو در نام یا ایمیل', example: 'علی' })
   @ApiResponse({ status: 200, description: 'لیست کاربران با موفقیت برگردانده شد', type: [User] })
-  findAll(
-    @Query('page') page?: string,
-    @Query('limit') limit?: string,
-    @Query('search') search?: string,
-  ) {
-    // TODO: Add pagination and search functionality
-    return this.userService.findAll();
+  findAll(@Query() paginationDto: PaginationDto) {
+    return this.userService.findAll(paginationDto);
   }
 
   @Get(':id')

@@ -31,6 +31,7 @@ import { Album } from '../entities/album.entity';
 import { AlbumGenre } from '../entities/album-genre.entity';
 import { AlbumCoverGallery } from '../entities/album-cover-gallery.entity';
 import { AlbumPreview } from '../entities/album-preview.entity';
+import { PaginationDto } from '../../../common/dto/pagination.dto';
 
 @ApiTags('admin-albums')
 @ApiBearerAuth('JWT-auth')
@@ -52,17 +53,9 @@ export class AdminAlbumController {
 
   @Get()
   @ApiOperation({ summary: 'لیست آلبوم‌ها (ادمین)', description: 'لیست همه آلبوم‌ها را با امکان pagination و جستجو برمی‌گرداند' })
-  @ApiQuery({ name: 'page', required: false, description: 'شماره صفحه', example: '1' })
-  @ApiQuery({ name: 'limit', required: false, description: 'تعداد آیتم در هر صفحه', example: '10' })
-  @ApiQuery({ name: 'search', required: false, description: 'جستجو در عنوان آلبوم', example: 'شب ترانه' })
   @ApiResponse({ status: 200, description: 'لیست آلبوم‌ها با موفقیت برگردانده شد', type: [Album] })
-  findAll(
-    @Query('page') page?: string,
-    @Query('limit') limit?: string,
-    @Query('search') search?: string,
-  ) {
-    // TODO: Add pagination and search functionality
-    return this.albumService.findAll();
+  findAll(@Query() paginationDto: PaginationDto) {
+    return this.albumService.findAll(paginationDto);
   }
 
   @Get(':id')

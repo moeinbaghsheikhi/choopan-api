@@ -12,7 +12,9 @@ import {
 } from '@nestjs/swagger';
 import { AlbumService } from '../services/album.service';
 import { Album } from '../entities/album.entity';
+import { Public } from 'src/modules/auth/decorators';
 
+@Public()
 @ApiTags('albums')
 @Controller('albums')
 export class AlbumController {

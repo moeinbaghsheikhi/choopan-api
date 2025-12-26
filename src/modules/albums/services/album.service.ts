@@ -16,6 +16,7 @@ import { CreateAlbumCoverGalleryDto } from '../dto/create-album-cover-gallery.dt
 import { CreateAlbumPreviewDto } from '../dto/create-album-preview.dto';
 import { UpdateAlbumPreviewDto } from '../dto/update-album-preview.dto';
 import { Artist } from '../../artists/entities/artist.entity';
+import { PaginationDto, PaginatedResponse } from '../../../common/dto/pagination.dto';
 
 @Injectable()
 export class AlbumService {
@@ -67,11 +68,46 @@ export class AlbumService {
     return await this.albumRepository.save(album);
   }
 
-  async findAll(): Promise<Album[]> {
-    return await this.albumRepository.find({
-      relations: ['artist', 'genres', 'coverGallery', 'previews'],
-      order: { createdAt: 'DESC' },
-    });
+  async findAll(paginationDto?: PaginationDto): Promise<Album[] | PaginatedResponse<Album>> {
+    const page = paginationDto?.page || 1;
+    const limit = paginationDto?.limit || 10;
+    const search = paginationDto?.search;
+
+    const queryBuilder = this.albumRepository.createQueryBuilder('album')
+      .leftJoinAndSelect('album.artist', 'artist')
+      .leftJoinAndSelect('album.genres', 'genres')
+      .leftJoinAndSelect('album.coverGallery', 'coverGallery')
+      .leftJoinAndSelect('album.previews', 'previews')
+      .orderBy('album.createdAt', 'DESC');
+
+    // اعمال فیلتر جستجو
+    if (search) {
+      queryBuilder.where('album.title LIKE :search', { search: `%${search}%` });
+    }
+
+    // اگر pagination درخواست شده باشد
+    if (paginationDto) {
+      const skip = (page - 1) * limit;
+      queryBuilder.skip(skip).take(limit);
+
+      const [data, total] = await queryBuilder.getManyAndCount();
+      const totalPages = Math.ceil(total / limit);
+
+      return {
+        data,
+        meta: {
+          total,
+          page,
+          limit,
+          totalPages,
+          hasNextPage: page < totalPages,
+          hasPreviousPage: page > 1,
+        },
+      };
+    }
+
+    // اگر pagination درخواست نشده باشد، همه رکوردها را برمی‌گرداند
+    return await queryBuilder.getMany();
   }
 
   async findOne(id: number): Promise<Album> {
